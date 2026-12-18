@@ -224,6 +224,8 @@ td{padding:12px 16px;font-size:.9rem;color:var(--g800);vertical-align:middle}
  
  
 /* Progress overlay for uploads */
+.prog-bar.indet,#prog-bar.indet{background-size:200% 100%;background-image:linear-gradient(90deg,var(--p) 0%,#8fa6d6 50%,var(--p) 100%);animation:indet 1.2s linear infinite}
+@keyframes indet{from{background-position:200% 0}to{background-position:0 0}}
 .upload-progress{display:none;background:var(--g50);border:1px solid var(--g200);border-radius:var(--rs);padding:10px 13px;margin-top:8px;font-size:.85rem;color:var(--g600)}
 .prog-bar-wrap{height:6px;background:var(--g200);border-radius:99px;overflow:hidden;margin-top:6px}
 .prog-bar{height:100%;background:var(--p);border-radius:99px;transition:width .3s ease;width:0}
@@ -417,8 +419,9 @@ tbody td:last-child .row-act{min-width:0}
 .mic-btn:hover{border-color:var(--p);background:var(--pl)}
 .mic-btn.rec{background:var(--err);border-color:var(--err);color:#fff;animation:micPulse 1s ease-in-out infinite}
 @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.5)}50%{box-shadow:0 0 0 7px rgba(192,57,43,0)}}
-.mic-btn.nosupport{display:none}
-.search-wrap input{padding-right:84px}
+.mic-btn{display:none!important}
+@media (max-width:768px),(pointer:coarse){.mic-btn{display:inline-flex!important}.search-wrap input{padding-right:84px}}
+.mic-btn.nosupport{display:none!important}
 .search-wrap .mic-btn{position:absolute;right:40px;top:50%;transform:translateY(-50%);margin:0}
 .mic-live{display:none;font-size:.8rem;color:var(--err);font-weight:700;margin-top:2px}
 .mic-live.on{display:block}
@@ -433,6 +436,11 @@ tbody td:last-child .row-act{min-width:0}
 .m-note{margin-top:5px;font-size:.82rem;color:var(--g600);overflow-wrap:anywhere}
 .m-foot{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--g50);flex-wrap:wrap}
 .m-foot .file-chips{flex:1;min-width:0}
+.btn-filter{position:relative;white-space:nowrap}
+.btn-filter.on{background:var(--pl);border-color:var(--p);color:var(--pk)}
+.btn-filter.has{border-color:var(--p);color:var(--pk);font-weight:700}
+.flt-badge{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:6px;border-radius:99px;background:var(--acc);color:#fff;font-size:.72rem;font-weight:700;text-align:center}
+.control-card .filter-bar:not(.open){display:none}
 .urg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;flex-shrink:0;vertical-align:baseline}
 .urg.u0{background:#2fb344}.urg.u1{background:#f5c800}.urg.u2{background:#ff8a1f}.urg.u3{background:#e53935}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
@@ -458,8 +466,10 @@ tbody td:last-child .row-act{min-width:0}
   .stats-bar{flex-wrap:nowrap;gap:8px;margin-bottom:12px}
   .stat-card{flex:1 1 0;min-width:0}
   .control-card{padding:12px;border-radius:16px;margin-bottom:12px}
-  .toolbar{gap:8px}
-  .search-wrap{flex:1 1 100%;min-width:100%}
+  .toolbar{gap:8px;flex-wrap:nowrap}
+  .search-wrap{flex:1 1 0;min-width:0}
+  .btn-filter{padding:11px 14px;flex-shrink:0}
+  .btn-filter .lbl{display:none}
   .toolbar .btn-p.admin-only{display:none!important}
   #btn-sort{flex:1 1 100%;justify-content:center}
   .filter-bar{gap:8px}
@@ -554,11 +564,12 @@ tbody td:last-child .row-act{min-width:0}
         <button type="button" class="mic-btn" data-mic="search" title="พูดเพื่อค้นหา">🎤</button>
         <span class="search-icon">🔍</span>
       </div>
-      <button class="btn btn-sec" id="btn-sort" onclick="toggleSort()">⬇️ ล่าสุดก่อน</button>
+      <button type="button" class="btn btn-sec btn-filter" id="btn-filter" onclick="toggleFilters()" aria-expanded="false" aria-controls="filter-bar" title="ตัวกรอง / เรียงลำดับ / พิมพ์ / ส่งออก"><span>🎛️</span><span class="lbl"> ตัวกรอง</span><span class="flt-badge" id="flt-badge" style="display:none"></span></button>
       <button class="btn btn-p admin-only" onclick="openAddModal()">＋ เพิ่มหนังสือรับ</button>
     </div>
  
-    <div class="filter-bar">
+    <div class="filter-bar" id="filter-bar">
+      <button class="btn btn-sec btn-sm" id="btn-sort" onclick="toggleSort()">⬇️ ล่าสุดก่อน</button>
       <input id="flt-month" list="dl-flt-month" type="text" autocomplete="off" placeholder="📅 ทุกเดือน (พิมพ์หรือเลือก)" title="กรองตามเดือนที่รับหนังสือ" oninput="applyFilters()">
       <datalist id="dl-flt-month"><option value="มกราคม"><option value="กุมภาพันธ์"><option value="มีนาคม"><option value="เมษายน"><option value="พฤษภาคม"><option value="มิถุนายน"><option value="กรกฎาคม"><option value="สิงหาคม"><option value="กันยายน"><option value="ตุลาคม"><option value="พฤศจิกายน"><option value="ธันวาคม"></datalist>
       <input id="flt-agency" list="dl-flt-agency" type="text" autocomplete="off" placeholder="🏢 ทุกหน่วยงาน (พิมพ์หรือเลือก)" title="พิมพ์บางส่วนของชื่อหน่วยงานได้" oninput="applyFilters()">
@@ -1330,8 +1341,8 @@ async function submitForm() {
     for (var i=0; i<S.files.length; i++) {
       var f = S.files[i];
       if (f.url) continue; // already uploaded
-      showUploadProg(f.name, i+1, S.files.length);
-      var r = await callAsync('uploadFile', { fileData: { name: f.name, mimeType: f.mimeType, base64: f.base64 } });
+      showUploadProg(f.name, i+1, S.files.length, Math.round((f.base64 || '').length * 0.75));
+      var r = await callAsync('uploadFile', { fileData: { name: f.name, mimeType: f.mimeType, base64: f.base64 } }, 240000);
       if (!r.success) throw new Error('อัพโหลดไฟล์ไม่สำเร็จ: ' + r.error);
       S.files[i] = { name: r.file.name, url: r.file.url };
     }
@@ -1438,15 +1449,26 @@ function renderFileList() {
   }).join('');
 }
  
-function showUploadProg(name, cur, total) {
+var UPT = null;
+function fmtMB(b) { return b >= 1048576 ? (b/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b/1024)) + ' KB'; }
+function showUploadProg(name, cur, total, bytes) {
   var prog = g('upload-prog');
   prog.style.display = 'block';
-  g('upload-msg').textContent = 'กำลังอัพโหลด ('+cur+'/'+total+'): '+name;
-  g('prog-bar').style.width = Math.round((cur/total)*100)+'%';
+  var size = bytes ? ' (' + fmtMB(bytes) + ')' : '';
+  var t0 = Date.now(), btn = g('btn-save');
+  function tick() {
+    var sec = Math.round((Date.now() - t0) / 1000);
+    var big = bytes && bytes > 8*1048576 ? ' — ไฟล์ใหญ่ อาจใช้เวลาหลายนาที' : '';
+    g('upload-msg').textContent = 'กำลังอัพโหลด ('+cur+'/'+total+'): '+name+size+' — ผ่านไป '+sec+' วินาที'+big;
+    if (btn) btn.textContent = '⏳ กำลังอัพโหลด '+cur+'/'+total+'... '+sec+' วิ';
+  }
+  clearInterval(UPT); tick(); UPT = setInterval(tick, 1000);
+  g('prog-bar').style.width = '100%'; g('prog-bar').classList.add('indet');
 }
 function hideUploadProg() {
+  clearInterval(UPT); UPT = null;
   g('upload-prog').style.display = 'none';
-  g('prog-bar').style.width = '0';
+  g('prog-bar').style.width = '0'; g('prog-bar').classList.remove('indet');
 }
  
 function onDragOver(e)  { e.preventDefault(); g('upload-zone').classList.add('drag-over'); }
@@ -1474,16 +1496,24 @@ function downloadFile() {
 /* ════════════════════════════════════════
    API  — SINGLE ARGUMENT WRAPPER
 ════════════════════════════════════════ */
-function callAsync(action, payload) {
+function callAsync(action, payload, timeoutMs) {
   var req = Object.assign({ action: action }, payload || {});
   if (S.year && !req.year) req.year = S.year;
   req.u = S.u; req.p = S.p;
+  var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var limit = timeoutMs || 90000, timedOut = false;
+  var timer = ctl ? setTimeout(function(){ timedOut = true; ctl.abort(); }, limit) : null;
   // ใช้ text/plain เพื่อไม่ให้เบราว์เซอร์ส่ง preflight (Apps Script ไม่รองรับ OPTIONS)
   return fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(req)
-  }).then(function(res) { return res.text(); })
+    body: JSON.stringify(req),
+    signal: ctl ? ctl.signal : undefined
+  }).then(function(res) { clearTimeout(timer); return res.text(); }, function(e) {
+    clearTimeout(timer);
+    if (timedOut) throw new Error('หมดเวลารอเซิร์ฟเวอร์ (' + Math.round(limit/1000) + ' วินาที) — ตรวจอินเทอร์เน็ต หรือไฟล์ใหญ่เกินไป ลองลดขนาดไฟล์แล้วบันทึกใหม่');
+    throw e;
+  })
     .then(function(t) {
       var r;
       try { r = JSON.parse(t); }
@@ -2174,6 +2204,29 @@ function applyFilters() {
   renderTable(rows);
   var el = g('flt-count');
   if (el) el.textContent = 'แสดง ' + rows.length + ' จาก ' + S.records.length + ' รายการ';
+  updateFilterBadge();
+}
+
+/* แผงตัวกรองพับเก็บไว้ — เปิดเมื่อกดปุ่ม "ตัวกรอง" */
+function toggleFilters(force) {
+  var fb = g('filter-bar'), btn = g('btn-filter'); if (!fb || !btn) return;
+  var open = (typeof force === 'boolean') ? force : !fb.classList.contains('open');
+  fb.classList.toggle('open', open);
+  btn.classList.toggle('on', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function activeFilterCount() {
+  var n = 0;
+  if ((val('flt-month') || '').trim()) n++;
+  if ((val('flt-agency') || '').trim()) n++;
+  if (S.urgFilter) n++;
+  if (S.onlyNoFile) n++;
+  return n;
+}
+function updateFilterBadge() {
+  var n = activeFilterCount(), b = g('flt-badge'), btn = g('btn-filter');
+  if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; }
+  if (btn) btn.classList.toggle('has', n > 0);
 }
  
 function populateAgencyFilter() {
