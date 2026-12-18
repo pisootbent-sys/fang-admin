@@ -640,21 +640,25 @@ function uploadFile(fileData) {
     }
   };
 }
-// ─── สำรองข้อมูลอัตโนมัติ ──────────────────────────────────────
-// คัดลอก Google Sheet ทั้งไฟล์ไปเก็บในโฟลเดอร์ย่อย "สำรองข้อมูล" (ใน FOLDER_ID) เก็บล่าสุด 8 ชุด
-// ตั้งให้ทำงานทุกสัปดาห์: Apps Script > เมนูซ้าย Triggers (ไอคอนนาฬิกา) > Add Trigger
-//   Function = backupWeekly, Event source = Time-driven, Type = Week timer
-// ทดสอบทันที: เลือกฟังก์ชัน backupWeekly แล้วกด Run
+// ─── ล้างไฟล์สำรองข้อมูลเก่า (รันครั้งเดียว) ─────────────────────
+// ระบบสำรองข้อมูลถูกเอาออกแล้ว ฟังก์ชันนี้ใช้ลบไฟล์สำรองเก่าที่เหลืออยู่ใน Drive:
+//   เลือกฟังก์ชัน cleanupOldBackups > กด Run > ดูผลที่ Execution log
+// ลบเฉพาะไฟล์ชื่อขึ้นต้น "สำรอง_หนังสือรับ_" ในโฟลเดอร์ย่อย "สำรองข้อมูล" ของ FOLDER_ID
+// ไฟล์ถูกย้ายไปถังขยะของ Drive (กู้คืนได้ภายใน 30 วัน) ทำเสร็จแล้วลบฟังก์ชันนี้ทิ้งได้
 
-function backupWeekly() {
+function cleanupOldBackups() {
   var root = DriveApp.getFolderById(FOLDER_ID);
-  var it = root.getFoldersByName('สำรองข้อมูล');
-  var folder = it.hasNext() ? it.next() : root.createFolder('สำรองข้อมูล');
-  var stamp = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd_HHmm');
-  DriveApp.getFileById(SHEET_ID).makeCopy('สำรอง_หนังสือรับ_' + stamp, folder);
-  var files = [], fi = folder.getFiles();
-  while (fi.hasNext()) files.push(fi.next());
-  files.sort(function(a, b) { return b.getDateCreated() - a.getDateCreated(); });
-  files.slice(8).forEach(function(f) { try { f.setTrashed(true); } catch (e) {} });
-  Logger.log('สำรองข้อมูลสำเร็จ: ' + stamp + ' (เก็บ ' + Math.min(files.length, 8) + ' ชุด)');
+  var folders = root.getFoldersByName('สำรองข้อมูล');
+  var nFiles = 0, nFolders = 0, kept = 0;
+  while (folders.hasNext()) {
+    var folder = folders.next();
+    var fi = folder.getFiles();
+    while (fi.hasNext()) {
+      var f = fi.next();
+      if (f.getName().indexOf('สำรอง_หนังสือรับ_') === 0) { f.setTrashed(true); nFiles++; }
+      else kept++;
+    }
+    if (!kept && !folder.getFolders().hasNext()) { folder.setTrashed(true); nFolders++; }
+  }
+  Logger.log('ล้างไฟล์สำรองเก่าแล้ว: ย้ายไฟล์ไปถังขยะ ' + nFiles + ' ไฟล์, โฟลเดอร์ ' + nFolders + ' โฟลเดอร์' + (kept ? ' (เหลือไฟล์อื่น ' + kept + ' ไฟล์ในโฟลเดอร์ จึงไม่ลบโฟลเดอร์)' : ''));
 }
